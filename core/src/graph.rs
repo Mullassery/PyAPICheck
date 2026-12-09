@@ -149,9 +149,11 @@ pub async fn ensure_graph(pool: &PgPool) -> Result<(), String> {
     }
 
     if !graph_exists(pool).await? {
-        if let Err(e) = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT create_graph('{GRAPH_NAME}')")))
-            .execute(pool)
-            .await
+        if let Err(e) = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT create_graph('{GRAPH_NAME}')"
+        )))
+        .execute(pool)
+        .await
         {
             if !graph_exists(pool).await? {
                 return Err(format!("failed to create graph: {e}"));
@@ -176,8 +178,8 @@ async fn ensure_label(pool: &PgPool, create_fn: &str, label: &str) -> Result<(),
     if let Err(e) = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {create_fn}('{GRAPH_NAME}', '{label}')"
     )))
-        .execute(pool)
-        .await
+    .execute(pool)
+    .await
     {
         if !label_exists(pool, label).await? {
             return Err(format!("failed to create label {label:?}: {e}"));
@@ -344,12 +346,15 @@ pub async fn upsert_mcp_server(pool: &PgPool, server: &DiscoveredMcpServer) -> R
             RETURN n
         $$) as (n agtype)"
     );
-    sqlx::query(sqlx::AssertSqlSafe(query.as_str())).execute(pool).await.map_err(|e| {
-        format!(
-            "failed to set tool properties for {:?}: {e}",
-            server.config.name
-        )
-    })?;
+    sqlx::query(sqlx::AssertSqlSafe(query.as_str()))
+        .execute(pool)
+        .await
+        .map_err(|e| {
+            format!(
+                "failed to set tool properties for {:?}: {e}",
+                server.config.name
+            )
+        })?;
     Ok(())
 }
 
@@ -521,7 +526,10 @@ mod tests {
             $$) as (t agtype, s agtype)",
             name_lit = cypher_string(&server.config.name).unwrap(),
         );
-        let row = sqlx::query(sqlx::AssertSqlSafe(query.as_str())).fetch_one(&pool).await.unwrap();
+        let row = sqlx::query(sqlx::AssertSqlSafe(query.as_str()))
+            .fetch_one(&pool)
+            .await
+            .unwrap();
         let tools: String = row.try_get("tools").unwrap();
         let status: String = row.try_get("status").unwrap();
         assert_eq!(tools, "list_refunds,process_refund");
