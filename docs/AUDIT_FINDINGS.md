@@ -1,7 +1,7 @@
 # PyAPICheck - Systems Design Audit
 
 **Audit Date:** 2026-10-26  
-**Repository Path:** /Users/georgimullassery/Desktop/Projects/pyapicheck  
+**Repository Path:** https://github.com/Mullassery/PyAPICheck  
 **Type:** Read-only systems design audit  
 
 ## 1. Overview

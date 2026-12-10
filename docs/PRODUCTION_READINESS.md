@@ -1,6 +1,6 @@
 # Production Readiness Assessment: pyapicheck
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/pyapicheck
+**Repository:** https://github.com/Mullassery/PyAPICheck
 **Assessment Date:** 2026-10-27T06:21:14Z
 **Assessment Type:** Read-only audit (no source code modifications)
 
