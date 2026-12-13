@@ -73,6 +73,43 @@ def _print_report(inventory: dict) -> None:
         print()
 
 
+def _paif_options(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_argument_group(
+        "PAIF (the Data Pipeline Reliability & Quality family's finding format)"
+    )
+    group.add_argument(
+        "--paif", action="store_true", help="Write every result as a PAIF document instead of the report"
+    )
+    group.add_argument("--output", default=None, help="PAIF output path (default: stdout)")
+    group.add_argument(
+        "--fail-on",
+        choices=["critical", "high", "medium", "low", "info", "never"],
+        default="high",
+        help="With --paif: exit 1 when a finding is at least this severe (default: high)",
+    )
+
+
+def _paif_error(args: argparse.Namespace, legacy: int) -> int:
+    """Family convention with --paif: usage and input errors exit 2."""
+    return 2 if getattr(args, "paif", False) else legacy
+
+
+def _emit_paif(args: argparse.Namespace, build) -> int:
+    from . import paif_report
+
+    doc = paif_report.new_document(["pyapicheck", *sys.argv[1:]], getattr(args, "_inputs", []))
+    try:
+        with __import__("pyapicheck._paif", fromlist=["otel_span"]).otel_span(
+            "pyapicheck." + args.command, doc
+        ):
+            build(paif_report, doc)
+        doc.write(args.output)
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return paif_report.exit_code(doc, args.fail_on)
+
+
 def _cmd_discover(args: argparse.Namespace) -> int:
     is_directory = os.path.isdir(args.spec)
     if args.db_url and is_directory:
@@ -88,8 +125,11 @@ def _cmd_discover(args: argparse.Namespace) -> int:
             print(f"persisted as inventory id {inventory_id}", file=sys.stderr)
     except Exception as exc:  # surfaces parser/classification errors directly to the user
         print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return _paif_error(args, 1)
 
+    if args.paif:
+        args._inputs = [i.get("source") for i in inventories]
+        return _emit_paif(args, lambda m, doc: m.add_inventories(doc, inventories))
     if args.sarif:
         print(json.dumps(_sarif.build_sarif(inventories), indent=2))
     elif args.json:
@@ -120,7 +160,10 @@ def _cmd_lint(args: argparse.Namespace) -> int:
         result = run_lint(args.spec, tool=args.tool)
     except (LinterUnavailable, ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return _paif_error(args, 1)
+    if args.paif:
+        args._inputs = [args.spec]
+        return _emit_paif(args, lambda m, doc: m.add_lint(doc, result.to_dict(), spec=args.spec))
     if args.json:
         print(json.dumps(result.to_dict(), indent=2))
     else:
@@ -154,11 +197,17 @@ def _cmd_active(args: argparse.Namespace) -> int:
         )
     except SchemathesisUnavailable as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return _paif_error(args, 1)
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return _paif_error(args, 1)
 
+    if args.paif:
+        args._inputs = [args.spec]
+        return _emit_paif(
+            args,
+            lambda m, doc: m.add_active(doc, result.failures, result.errors, base_url=args.url),
+        )
     if args.json:
         print(json.dumps({"summary": result.summary(), "failures": result.failures, "errors": result.errors}, indent=2))
     else:
@@ -183,7 +232,13 @@ def _cmd_diff(args: argparse.Namespace) -> int:
         report = _diff_specs(args.old_spec, args.new_spec)
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return _paif_error(args, 1)
+
+    if args.paif:
+        args._inputs = [args.old_spec, args.new_spec]
+        return _emit_paif(
+            args, lambda m, doc: m.add_diff(doc, report, old=args.old_spec, new=args.new_spec)
+        )
 
     if args.json:
         print(json.dumps(report, indent=2))
@@ -225,8 +280,13 @@ def _cmd_report(args: argparse.Namespace) -> int:
             print(f"persisted as inventory id {inventory_id}", file=sys.stderr)
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 1
+        return _paif_error(args, 1)
 
+    if args.paif:
+        args._inputs = [args.spec, args.access_log]
+        return _emit_paif(
+            args, lambda m, doc: m.add_lifecycle(doc, result, access_log=args.access_log)
+        )
     if args.json:
         print(json.dumps(result, indent=2))
         return 0
@@ -564,6 +624,7 @@ def main(argv=None) -> int:
     lint_parser.add_argument("--tool", choices=["auto", "vacuum", "spectral"], default="auto")
     lint_parser.add_argument("--json", action="store_true", help="Output structured findings")
     lint_parser.add_argument("--fail-on-findings", action="store_true")
+    _paif_options(lint_parser)
     lint_parser.set_defaults(func=_cmd_lint)
 
 
@@ -597,6 +658,7 @@ def main(argv=None) -> int:
         default=None,
         help="Postgres URL to persist this inventory to, in addition to printing it (single spec file only)",
     )
+    _paif_options(discover_parser)
     discover_parser.set_defaults(func=_cmd_discover)
 
     active_parser = sub.add_parser(
@@ -628,6 +690,7 @@ def main(argv=None) -> int:
         action="store_true",
         help="Exit 1 when Schemathesis finds failures or errors",
     )
+    _paif_options(active_parser)
     active_parser.set_defaults(func=_cmd_active)
 
     remediate_parser = sub.add_parser(
@@ -651,6 +714,7 @@ def main(argv=None) -> int:
     diff_parser.add_argument(
         "--json", action="store_true", help="Output the raw drift report as JSON"
     )
+    _paif_options(diff_parser)
     diff_parser.set_defaults(func=_cmd_diff)
 
     report_parser = sub.add_parser(
@@ -669,6 +733,7 @@ def main(argv=None) -> int:
         default=None,
         help="Postgres URL to persist this inventory + traffic to, in addition to printing it",
     )
+    _paif_options(report_parser)
     report_parser.set_defaults(func=_cmd_report)
 
     baseline_parser = sub.add_parser(
