@@ -30,6 +30,7 @@ def test_discover_exports_every_risk_factor(capsys):
     assert code == 0
     _validate(doc)
     assert doc["tool"]["name"] == "PyAPICheck"
+    assert doc["scope"]["key"].endswith("sample-openapi.yaml")
     critical = [
         f for f in doc["findings"] if f["rule_id"] == "API.RISK.UNAUTHENTICATED_SENSITIVE_DATA"
     ]

@@ -48,7 +48,10 @@ def new_document(command: Sequence[str], inputs: Sequence[str]) -> PaifDocument:
         rule_set_version=__version__,
         command=list(command),
         inputs=[p for p in inputs if p],
-        scope=scope_from(mode="snapshot"),
+        # One report per set of inputs: a newer report on the same spec(s)
+        # replaces this one in the family inbox, a report on another spec
+        # does not.
+        scope=scope_from(mode="snapshot", key="|".join(sorted(p for p in inputs if p)) or None),
     )
 
 
