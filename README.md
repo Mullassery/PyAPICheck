@@ -184,6 +184,29 @@ Upload the result with `github/codeql-action/upload-sarif`. One SARIF result is
 emitted per named risk factor (no opaque endpoint-level result), with the
 source spec as the artifact location.
 
+## Part of the Data Pipeline Reliability & Quality family
+
+PyAPICheck belongs to the Data Pipeline Reliability & Quality family: it
+checks the security of the APIs a pipeline exposes or calls, alongside the
+tools that check its DAGs, dbt models, streaming jobs, dependencies and data.
+The family shares one finding format, PAIF 1.0, so every tool's results merge
+into one report.
+
+`discover`, `diff`, `report`, `lint` and `active` take `--paif` to write their
+results as PAIF instead of the usual report:
+
+```bash
+pyapicheck discover openapi.yaml --paif --output api.paif.json
+pyapicheck diff old.yaml new.yaml --paif --fail-on medium
+```
+
+* Resources are `api.endpoint:<METHOD> <path>`, each `part_of` an
+  `api:<title>` resource; rule ids are `API.<AREA>.<NAME>`.
+* With `PAIF_OUTPUT_DIR` set, a copy goes to the family's inbox, and
+  `TRACEPARENT` / `PAIF_CORRELATION_ID` tie the run to the others.
+* Exit codes: 0 ok, 1 a finding at `--fail-on` or worse (default `high`),
+  2 bad input.
+
 ## Documentation
 
 - [CHANGELOG.md](CHANGELOG.md) — Version history and release notes.
