@@ -6,6 +6,7 @@ import json
 import os
 import sys
 
+from . import _family
 from . import baseline as _baseline
 from . import diff as _diff_specs
 from . import discover as _discover_inventory
@@ -887,6 +888,10 @@ def main(argv=None) -> int:
     blast_radius_parser.add_argument("--db-url", required=True, help="Postgres+AGE URL")
     blast_radius_parser.add_argument("--json", action="store_true", help="Output raw JSON")
     blast_radius_parser.set_defaults(func=_cmd_graph_blast_radius)
+
+    family_parser = sub.add_parser("family", help=_family.HELP)
+    _family.configure_parser(family_parser)
+    family_parser.set_defaults(func=lambda a: _family.run_args(a, "PyAPICheck"))
 
     args = parser.parse_args(argv)
     return args.func(args)
