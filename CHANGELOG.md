@@ -12,6 +12,21 @@ that gap.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
+### Added
+- `--paif` on `discover`, `diff`, `report`, `lint` and `active`: endpoint risk, spec drift
+  (removals are high), shadow and zombie endpoints, linter results and Schemathesis failures on
+  `api.endpoint:<METHOD> <path>`, `part_of api:<title>`. With `--paif`, `--fail-on` (default
+  `high`) sets exit 1 and input errors exit 2; without it, exit codes are unchanged.
+  Part of the Data Pipeline Reliability & Quality family: findings are written as PAIF 1.0, the family's shared format, and with `PAIF_OUTPUT_DIR` set a copy goes to the family's inbox, where PyTaskWireCheck merges them.
+
+### Fixed
+- A release with no PyPI publishing method configured (no `PYPI_API_TOKEN` secret, no trusted
+  publisher) now fails, saying what is missing. Before, it passed green with nothing on PyPI.
+- Reports are scoped by their input specs, so `discover` on a second spec no longer replaces the
+  first one's findings in the inbox.
+
 ## [0.8.1] - 2026-10-23
 
 ### Security
