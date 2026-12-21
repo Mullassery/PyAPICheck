@@ -2,7 +2,19 @@
 
 Every API risk score traces back to a named, checkable reason—never a black-box number.
 
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/pyapicheck?logo=pypi&logoColor=white)](https://pypi.org/project/pyapicheck/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pyapicheck?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pyapicheck)
+[![Python Versions](https://img.shields.io/badge/python-3.9%2B-blue?logo=python&logoColor=white)](https://pypi.org/project/pyapicheck/)
+[![License](https://img.shields.io/github/license/Mullassery/PyAPICheck)](https://github.com/Mullassery/PyAPICheck/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyAPICheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyAPICheck/actions/workflows/ci.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyAPICheck?style=social)](https://github.com/Mullassery/PyAPICheck/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyAPICheck?style=social)](https://github.com/Mullassery/PyAPICheck/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyAPICheck)](https://github.com/Mullassery/PyAPICheck/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyAPICheck)](https://github.com/Mullassery/PyAPICheck/issues)
+<!-- badges:end -->
 
 > **Not to be confused with [PyNetworkIntel](../PyNetworkIntel):** PyNetworkIntel discovers network hosts/services; PyAPICheck scores API security risk (real traffic, agent/MCP, Cedar policy).
 
