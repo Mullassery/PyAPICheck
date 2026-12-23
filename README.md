@@ -78,6 +78,21 @@ Built with a Rust core and Python bindings (via PyO3), PyAPICheck focuses on bus
 - **AI Security Analyst (Phase 5):** Not started. This is explicitly deferred pending citation-verifiable findings.
 - **Maturity**: Advisory-first. Artifacts are designed to be validated and reviewed by humans before deployment. Envoy configs should be validated in a staging environment before production use.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| OpenAPI risks, drift, observed against declared | **Well** | 74 Rust tests, and Python tests | Very large collections |
+| Remediation, SARIF | **Well** | Python tests | No known gap |
+| Keeping findings and the graph in PostgreSQL | **Well** | Real PostgreSQL in CI. The tests pass without running when `DATABASE_URL` is not set | No known gap |
+| Agent graph, Cedar policies, access patterns | **Partly** | Rust tests with sample files | Real traffic |
+| vacuum, Spectral and Schemathesis | **Partly** | Stand-ins, or the tool when it is installed | Active tests against a real service |
+| Command line | **Partly** | The main commands | Some options |
+
+Last checked: 2026-12-23.
+
 ## Installation
 
 PyAPICheck is distributed as a Python package via PyPI and includes Rust-compiled extensions. Requires Python ≥ 3.9.
