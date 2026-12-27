@@ -4,6 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyapicheck"
+authors = [{ name = "Georgi Mammen Mullassery", email = "mullassery@gmail.com" }]
 version = "0.9.0"
 description = "Discover APIs from an OpenAPI spec, classify sensitive fields, and score risk — with every score traceable to a named reason, not a black-box number."
 readme = "README.md"
@@ -14,6 +15,11 @@ classifiers = [
   "Programming Language :: Python :: Implementation :: CPython",
   "Topic :: Security",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Mullassery/PyAPICheck"
+Repository = "https://github.com/Mullassery/PyAPICheck"
+Issues = "https://github.com/Mullassery/PyAPICheck/issues"
 
 [project.scripts]
 pyapicheck = "pyapicheck.cli:main"
