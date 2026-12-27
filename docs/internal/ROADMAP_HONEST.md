@@ -64,9 +64,9 @@ something I confirmed today.
 ## Bucket 2: Not built / does not exist
 
 - **Phase 5 (AI Security Analyst)** — the product's stated
-  differentiator. Zero code exists for it. `ROADMAP.md` explicitly gates
-  further "analyst" work behind a citation-verifiability bar that hasn't
-  been attempted yet.
+  differentiator. The deterministic half has shipped: `investigate.py` and
+  `pyapicheck investigate` run a fixed sequence of checks and cite the tool
+  call behind every finding. The LLM planner does not exist.
 - **No live enforcement.** `emit-envoy` produces a YAML snippet; nothing
   in this repo applies it to a running Envoy, and there is no Kong (or
   any other gateway) integration at all.

@@ -70,12 +70,12 @@ Built with a Rust core and Python bindings (via PyO3), PyAPICheck focuses on bus
 - **Not a generic web vulnerability scanner**: PyAPICheck focuses on authorization and API surface correctness, not broad classes like XSS, SQLi, or server misconfiguration exploits. Tools like ZAP and pyapicheck are complementary.
 - **Not a live enforcement engine**: It generates Cedar policies and an Envoy configuration artifact, but does not wire or deploy them to gateways. Deployment remains a manual step.
 - **Not production-hardened as an enforcement control plane yet**: The system is advisory/artifact-oriented for many workflows (see Project status).
-- **Not LLM-powered out of the box**: Sensitive field classification uses a lightweight keyword heuristic (designed to be swappable for models like Presidio); the AI Security Analyst (Phase 5) is not implemented at this time.
+- **Not LLM-powered out of the box**: Sensitive field classification uses a lightweight keyword heuristic (designed to be swappable for models like Presidio); the AI Security Analyst (Phase 5) has a rule-based investigator with citations, but no LLM.
 
 ## Project status
 
 - **Core functionality (Phases 0-4, 6-7):** Discovery, diffing, traffic reconciliation, graph modeling, behavioral baselining, Cedar policy operations, and Envoy artifact emission are implemented and covered by tests.
-- **AI Security Analyst (Phase 5):** Not started. This is explicitly deferred pending citation-verifiable findings.
+- **AI Security Analyst (Phase 5):** Partly built. `pyapicheck investigate` runs a fixed sequence of checks and cites the tool call behind every finding. No LLM chooses the checks or writes the text yet.
 - **Maturity**: Advisory-first. Artifacts are designed to be validated and reviewed by humans before deployment. Envoy configs should be validated in a staging environment before production use.
 
 ## What is tested
